@@ -2,6 +2,8 @@ package com.example.libraryexercisingproject.catalog.model;
 
 import jakarta.persistence.*;
 
+import java.util.List;
+
 @Entity
 public class Work {
     @Id
@@ -16,13 +18,17 @@ public class Work {
     private String authors;
     private String subjects;
 
-    public Work(Long id, String title, WorkType workType, String details, String authors, String subjects) {
+    @OneToMany(mappedBy = "work")
+    private List<Edition> editionList;
+
+    public Work(Long id, String title, WorkType workType, String details, String authors, String subjects, List<Edition> editionList) {
         this.id = id;
         this.title = title;
         this.workType = workType;
         this.details = details;
         this.authors = authors;
         this.subjects = subjects;
+        this.editionList = editionList;
     }
 
     /** Order of columns in the database may not match the order of parameters in regular constructor. **/
@@ -77,5 +83,13 @@ public class Work {
 
     public void setSubjects(String subjects) {
         this.subjects = subjects;
+    }
+
+    public List<Edition> getEditionList() {
+        return editionList;
+    }
+
+    public void setEditionList(List<Edition> editionList) {
+        this.editionList = editionList;
     }
 }

@@ -2,10 +2,12 @@ package com.example.libraryexercisingproject.catalog.controller;
 
 import com.example.libraryexercisingproject.catalog.model.Work;
 import com.example.libraryexercisingproject.catalog.service.WorkService;
+import com.example.libraryexercisingproject.common.WorkDto;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/works")
@@ -19,29 +21,29 @@ public class WorkController {
 
     // GET /api/works
     @GetMapping
-    public ResponseEntity<List<Work>> getAllWorks() {
-        return ResponseEntity.ok(workService.getAllWorks());
+    public List<WorkDto> getAllWorks() {
+        return workService.getAllWorks();
     }
 
     // GET /api/works/{id}
     @GetMapping("/{id}")
-    public ResponseEntity<Work> getWorkById(@PathVariable Long id) {
+    public ResponseEntity<WorkDto> getWorkById(@PathVariable Long id) {
         return workService.getWorkById(id)
-                .map(ResponseEntity::ok)                          // 200 + body
+                .map(dto -> ResponseEntity.ok(dto))       // 200 + body
                 .orElse(ResponseEntity.notFound().build());       // 404
     }
 
     // POST /api/works
     @PostMapping
-    public ResponseEntity<Work> createWork(@RequestBody Work work) {
-        Work created = workService.createWork(work);
+    public ResponseEntity<WorkDto> createWork(@RequestBody WorkDto workDto) {
+        WorkDto created = workService.createWork(workDto);
         return ResponseEntity.status(201).body(created);          // 201 CREATED
     }
 
     // PUT /api/works/{id}
     @PutMapping("/{id}")
-    public ResponseEntity<Work> updateWork(@PathVariable Long id, @RequestBody Work work) {
-        return workService.updateWork(id, work)
+    public ResponseEntity<WorkDto> updateWork(@PathVariable Long id, @RequestBody WorkDto workDto) {
+        return workService.updateWork(id, workDto)
                 .map(ResponseEntity::ok)                          // 200 + updated work
                 .orElse(ResponseEntity.notFound().build());       // 404 if not found
     }
@@ -55,11 +57,12 @@ public class WorkController {
                 .orElse(ResponseEntity.notFound().build());           // 404
     }
 
+
     // GET /api/works/search?title=...
     @GetMapping("/search")
-    public ResponseEntity<List<Work>> searchWorks(@RequestParam String title) {
+    public ResponseEntity<List<WorkDto>> searchWorks(@RequestParam String title) {
         return workService.searchWorks(title)
-                .map(work -> ResponseEntity.ok(work))                          // 200 + results
-                .orElse(ResponseEntity.notFound().build());       // 404 if none found
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }
